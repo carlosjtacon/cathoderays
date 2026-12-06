@@ -4,6 +4,21 @@ local lfs = require "lfs"
 local discount = require "discount"
 local lyaml = require("lyaml")
 
+SITE_CONFIG = {
+  title='Cathode Rays',
+  description="Let's share what we know.",
+  url = 'https://cathoderays.net',
+  defaults = {
+    ["/"] = {
+      template='default.html',
+      theme='default'
+    },
+    ["/blog/"] = {
+      template='default.html'
+    }
+  }
+}
+
 LOG_TIMESTAMP = os.clock()
 local function log(message, do_timestamp)
   local timestamp = ''
@@ -90,14 +105,32 @@ local function process_file(srcpath)
   local file_content = read_file(srcpath)
   local frontmatter, body = split_frontmatter(file_content)
 
+  -- apply default frontmatter
+  local default_frontmatter = nil
+  local directory = buildpath:gsub('build', '')
+  while directory ~= '/' do
+    directory = directory:gsub('[%w_.]+/?$', '') -- removes last entry in the path tree
+    default_frontmatter = SITE_CONFIG.defaults[directory]
+    if default_frontmatter then
+      for key, value in pairs(default_frontmatter) do
+        if not frontmatter[key] then frontmatter[key] = value end
+       end
+       default_frontmatter = nil
+    end
+  end
+  -- print_frontmatter(frontmatter)
+
+  -- resolve etlua inline code applying frontmatter
   local page_compiled = etlua.compile(body)
   local html_string = page_compiled({page = frontmatter})
 
+  -- transforms md to html if needed
   if get_extension(srcpath) == '.md' then
     html_string = discount(html_string)
     log('Converting Markdown to HTML ' .. srcpath)
   end
 
+-- apply templates recursively until no parent template exists
   local template = frontmatter.template
   while template ~= nil do
     local template_content = read_file("source/templates/" .. template);
@@ -111,6 +144,7 @@ local function process_file(srcpath)
     end
   end
 
+  -- write the final html string
   write_file(buildpath, html_string)
   log('Writing file ' .. buildpath)
 end

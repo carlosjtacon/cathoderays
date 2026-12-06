@@ -1,5 +1,4 @@
 ---
-template: default.html
 title: cool title
 person: me
 hobbies:
