@@ -127,7 +127,7 @@ local function process_file(srcpath)
   -- transforms md to html if needed
   if get_extension(srcpath) == '.md' then
     html_string = discount(html_string)
-    log('Converting Markdown to HTML ' .. srcpath)
+    log('Converting Markdown to HTML ' .. buildpath)
   end
 
 -- apply templates recursively until no parent template exists

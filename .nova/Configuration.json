@@ -1,4 +1,6 @@
 {
+  "cssvalidator.enabled" : false,
   "editor.default_syntax" : "html",
+  "htmlvalidator.enabled" : false,
   "workspace.color" : 9
 }
