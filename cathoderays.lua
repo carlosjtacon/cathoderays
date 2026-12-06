@@ -90,63 +90,97 @@ local function walk_folder(path, exec)
             local attr = lfs.attributes (filepath)
             if attr.mode == "directory" then
               local buildpath = get_build_path(filepath)
-              log('Creating folder ' .. buildpath)
               os.execute('mkdir ' .. buildpath)
               walk_folder(filepath, exec)
             else
-              exec(filepath)
+              if file ~= '.DS_Store' then
+                exec(filepath)
+              end
             end
         end
     end
 end
 
+INDEX = {['/']={}}
 local function process_file(srcpath)
   local buildpath = get_build_path(srcpath)
   local file_content = read_file(srcpath)
   local frontmatter, body = split_frontmatter(file_content)
+  local url = buildpath:gsub('build', '')
+  local filename = get_filename(buildpath)
 
   -- apply default frontmatter
   local default_frontmatter = nil
-  local directory = buildpath:gsub('build', '')
+  local directory = url
   while directory ~= '/' do
     directory = directory:gsub('[%w_.]+/?$', '') -- removes last entry in the path tree
     default_frontmatter = SITE_CONFIG.defaults[directory]
     if default_frontmatter then
       for key, value in pairs(default_frontmatter) do
         if not frontmatter[key] then frontmatter[key] = value end
-       end
-       default_frontmatter = nil
+      end
+      default_frontmatter = nil
     end
   end
-  -- print_frontmatter(frontmatter)
 
-  -- resolve etlua inline code applying frontmatter
-  local page_compiled = etlua.compile(body)
-  local html_string = page_compiled({page = frontmatter})
-
-  -- transforms md to html if needed
-  if get_extension(srcpath) == '.md' then
-    html_string = discount(html_string)
-    log('Converting Markdown to HTML ' .. buildpath)
-  end
-
--- apply templates recursively until no parent template exists
-  local template = frontmatter.template
-  while template ~= nil do
-    local template_content = read_file("source/templates/" .. template);
-    local template_frontmatter, template_body = split_frontmatter(template_content)
-    local template_compiled = etlua.compile(template_body)
-    html_string = template_compiled({page = frontmatter, content = html_string})
-    if template_frontmatter then
-      template = template_frontmatter.template
+  -- iterate over folders and index entries
+  iterator = INDEX['/']
+  directory = url:gsub('^/', '')
+  while directory ~= '' do
+    key = directory:match('^[%w_.]+')
+    if key ~= filename then
+      iterator[key] = {}
     else
-      template = nil
+      iterator[key] = {
+        url = url,
+        frontmatter = frontmatter,
+        filename = filename,
+        sourcepath = srcpath,
+        buildpath = buildpath,
+        body = body
+      }
+    end
+
+    iterator = iterator[key]
+    directory = directory:gsub('^[%w_.]+/?', '') -- removes the most parent element
+  end
+end
+
+local function resolve_html(index)
+  for key, value in pairs(index) do
+    if not index[key].filename then
+      resolve_html(index[key])
+    else
+      local page = index[key]
+      -- resolve etlua inline code applying frontmatter
+      local page_compiled = etlua.compile(page.body)
+      local html_string = page_compiled({page = page.frontmatter})
+
+      -- transforms md to html if needed
+      if get_extension(page.sourcepath) == '.md' then
+        html_string = discount(html_string)
+        -- log('Converting Markdown to HTML ' .. page.buildpath)
+      end
+
+    -- apply templates recursively until no parent template exists
+      local template = page.frontmatter.template
+      while template ~= nil do
+        local template_content = read_file("source/templates/" .. template);
+        local template_frontmatter, template_body = split_frontmatter(template_content)
+        local template_compiled = etlua.compile(template_body)
+        html_string = template_compiled({page = page.frontmatter, content = html_string})
+        if template_frontmatter then
+          template = template_frontmatter.template
+        else
+          template = nil
+        end
+      end
+
+      -- write the final html string
+      write_file(page.buildpath, html_string)
+      -- log('Writing file ' .. page.buildpath)
     end
   end
-
-  -- write the final html string
-  write_file(buildpath, html_string)
-  log('Writing file ' .. buildpath)
 end
 
 local function build()
@@ -156,7 +190,9 @@ local function build()
   os.execute('cp -R source/assets build/assets')
   log('Copying static assets to build folder', true)
   walk_folder('source/content', process_file)
-  log('Walking content and processing files', true)
+  log('Created index and folders', true)
+  resolve_html(INDEX['/'])
+  log('Processed all markdown files and resolved templates', true)
 end
 
 ---------------------------------
