@@ -1,0 +1,19 @@
+{
+  "actions" : {
+    "build" : {
+      "enabled" : true,
+      "script" : "lua cathoderays.lua build"
+    },
+    "clean" : {
+      "enabled" : true,
+      "script" : "lua cathoderays.lua clean"
+    },
+    "run" : {
+      "enabled" : true,
+      "script" : "lua cathoderays.lua serve"
+    }
+  },
+  "buildBeforeRunning" : true,
+  "openLogOnRun" : "fail",
+  "persistent" : true
+}
