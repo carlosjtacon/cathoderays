@@ -86,6 +86,7 @@ local function split_frontmatter(str)
 end
 
 local function walk_folder(path, exec)
+    local files = {}
     for file in lfs.dir(path) do
         if file ~= "." and file ~= ".." then
             local filepath = path..'/'..file
@@ -96,10 +97,15 @@ local function walk_folder(path, exec)
               walk_folder(filepath, exec)
             else
               if file ~= '.DS_Store' then
-                exec(filepath)
+                table.insert(files, filepath)
               end
             end
         end
+    end
+
+    table.sort(files)
+    for _, filepath in ipairs(files) do
+      exec(filepath)
     end
 end
 
