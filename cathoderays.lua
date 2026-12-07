@@ -129,6 +129,9 @@ local function index_file(srcpath)
     end
   end
 
+  -- inject metadata into frontmatter
+  frontmatter['url'] = url
+
   -- iterate over folders and index entries
   local iterator = INDEX['/']
   directory = url:gsub('^/', '') -- remove the first / char
@@ -140,14 +143,14 @@ local function index_file(srcpath)
       end
     else
       log('Indexing '.. url, false, true)
-      iterator[key] = {
+      table.insert(iterator, {
         url = url,
         frontmatter = frontmatter,
         filename = filename,
         sourcepath = srcpath,
         buildpath = buildpath,
         body = body
-      }
+      })
     end
 
     iterator = iterator[key]
@@ -156,7 +159,7 @@ local function index_file(srcpath)
 end
 
 local function resolve_html(index)
-  for key, value in pairs(index) do
+  for key, _ in pairs(index) do
     if not index[key].filename then
       resolve_html(index[key])
     else
