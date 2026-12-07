@@ -1,0 +1,8 @@
+---
+---
+
+<% for i, item in ipairs(INDEX['/']['blog']) do %>
+  <% if item.url ~= page.url then -%>
+    * <%= item.url -%> <%= page.url -%>
+ <% end -%>
+<% end %>
