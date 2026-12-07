@@ -4,6 +4,11 @@ local lfs = require "lfs"
 local discount = require "discount"
 local lyaml = require("lyaml")
 
+DEBUG = false
+for _, flag in pairs(arg) do
+  if flag == "--debug" then DEBUG = true end
+end
+
 SITE_CONFIG = {
   title='Cathode Rays',
   description="Let's share what we know.",
@@ -19,14 +24,27 @@ SITE_CONFIG = {
   }
 }
 
+
+-- Utility functions
+------------------------------------------------
+
 LOG_TIMESTAMP = os.clock()
-local function log(message, do_timestamp)
+local function log(message, do_timestamp, debug)
   local timestamp = ''
   if do_timestamp then
     timestamp = ' (' .. math.floor(os.clock() - LOG_TIMESTAMP) .. ' seconds)'
     LOG_TIMESTAMP = os.clock()
   end
-  print('LOG: ' .. message .. timestamp)
+
+  local ansicolor = '\27[38;2;171;178;191m'
+  local endformat = '\27[0m'
+
+  if type(message) == 'table' then message = lyaml.dump({message}) end
+
+  local output = 'LOG: ' .. message .. timestamp
+  if debug then output = ansicolor .. output .. endformat end
+
+  if (not debug) or (debug and DEBUG) then print(output) end
 end
 
 local function read_file(path)
@@ -50,16 +68,6 @@ local function get_extension(path)
   return path:match("^.+(%..+)$")
 end
 
-function Snippet(file)
-  local snippetContent = read_file("source/snippets/" .. file);
-  local snippet = etlua.compile(snippetContent)
-  return snippet()
-end
-
-local function clean()
-  os.execute('rm -r build/*')
-end
-
 local function get_build_path(source_path)
   local buildpath = string.gsub(source_path, '.md', '.html')
   return string.gsub(buildpath, 'source/content', 'build')
@@ -75,12 +83,6 @@ local function split_frontmatter(str)
   end
 
   return frontmatter, body
-end
-
-local function print_frontmatter(table)
-  if table then
-    print(lyaml.dump({table}))
-  end
 end
 
 local function walk_folder(path, exec)
@@ -101,8 +103,12 @@ local function walk_folder(path, exec)
     end
 end
 
+
+-- Main functions
+------------------------------------------------
+
 INDEX = {['/']={}}
-local function process_file(srcpath)
+local function index_file(srcpath)
   local buildpath = get_build_path(srcpath)
   local file_content = read_file(srcpath)
   local frontmatter, body = split_frontmatter(file_content)
@@ -124,13 +130,14 @@ local function process_file(srcpath)
   end
 
   -- iterate over folders and index entries
-  iterator = INDEX['/']
+  local iterator = INDEX['/']
   directory = url:gsub('^/', '')
   while directory ~= '' do
-    key = directory:match('^[%w_.]+')
+    local key = directory:match('^[%w_.]+')
     if key ~= filename then
       iterator[key] = {}
     else
+      log('Indexing '.. url, false, true)
       iterator[key] = {
         url = url,
         frontmatter = frontmatter,
@@ -178,9 +185,13 @@ local function resolve_html(index)
 
       -- write the final html string
       write_file(page.buildpath, html_string)
-      -- log('Writing file ' .. page.buildpath)
+      log('Writing file ' .. page.buildpath, false, true)
     end
   end
+end
+
+local function clean()
+  os.execute('rm -r build/*')
 end
 
 local function build()
@@ -189,19 +200,32 @@ local function build()
   log('Cleaning previous build', true)
   os.execute('cp -R source/assets build/assets')
   log('Copying static assets to build folder', true)
-  walk_folder('source/content', process_file)
+  walk_folder('source/content', index_file)
   log('Created index and folders', true)
   resolve_html(INDEX['/'])
   log('Processed all markdown files and resolved templates', true)
 end
 
----------------------------------
+
+-- Global functions accesible from the templates
+------------------------------------------------
+
+function Snippet(file)
+  local snippetContent = read_file("source/snippets/" .. file);
+  local snippet = etlua.compile(snippetContent)
+  return snippet()
+end
+
+
+-- Main
+------------------------------------------------
 
 local command = arg[1]
+
 if command == "build" then
   build()
-elseif command == "serve" then
-  os.execute('penguin serve build --open')
 elseif command == "clean" then
   clean()
+elseif command == "serve" then
+  os.execute('penguin serve build --open')
 end
