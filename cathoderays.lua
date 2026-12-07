@@ -131,11 +131,13 @@ local function index_file(srcpath)
 
   -- iterate over folders and index entries
   local iterator = INDEX['/']
-  directory = url:gsub('^/', '')
+  directory = url:gsub('^/', '') -- remove the first / char
   while directory ~= '' do
     local key = directory:match('^[%w_.]+')
     if key ~= filename then
-      iterator[key] = {}
+      if not iterator[key] then
+        iterator[key] = {}
+      end
     else
       log('Indexing '.. url, false, true)
       iterator[key] = {
@@ -149,7 +151,7 @@ local function index_file(srcpath)
     end
 
     iterator = iterator[key]
-    directory = directory:gsub('^[%w_.]+/?', '') -- removes the most parent element
+    directory = directory:gsub('^[%w_.]+/?', '') -- removes the most parent path element
   end
 end
 
@@ -201,6 +203,7 @@ local function build()
   os.execute('cp -R source/assets build/assets')
   log('Copying static assets to build folder', true)
   walk_folder('source/content', index_file)
+  -- log(INDEX, false, true)
   log('Created index and folders', true)
   resolve_html(INDEX['/'])
   log('Processed all markdown files and resolved templates', true)
