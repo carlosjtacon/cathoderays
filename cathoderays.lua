@@ -119,10 +119,10 @@ end
 -- Global functions accessible from the templates
 ------------------------------------------------
 
-function Snippet(file)
+function Snippet(file, input)
   local snippetContent = read_file("source/snippets/" .. file);
   local snippet = etlua.compile(snippetContent)
-  return snippet()
+  return snippet({input=input})
 end
 
 function Split(inputstr, sep)
