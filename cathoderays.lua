@@ -154,6 +154,35 @@ function GetCategories(page)
   return Split(page.dir, '%/')
 end
 
+function Capitalize(str)
+    return (str:gsub("^%l", string.upper))
+end
+
+function First(tbl)
+  return tbl[0] or tbl[1]
+end
+
+function Last(tbl)
+  return tbl[#tbl]
+end
+
+function Reverse(tbl)
+  local reversed = table.unpack({tbl})
+  for i = 1, #reversed//2, 1 do
+      reversed[i], reversed[#reversed-i+1] = reversed[#reversed-i+1], reversed[i]
+  end
+  return reversed
+end
+
+function ArrayFilter(array, func)
+  local filtered = {}
+  for old_index, value in ipairs(array) do
+      if func(value, old_index) then
+          table.insert(filtered, value)
+      end
+  end
+  return filtered
+end
 
 -- Main functions
 ------------------------------------------------

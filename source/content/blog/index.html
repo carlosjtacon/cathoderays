@@ -9,11 +9,9 @@
 
 <%= page.dir -%>
 
-<% for i, item in ipairs(GetCategories(page)) do %>
-    * <%= item -%>
-<% end %>
+  * <%= Capitalize(Last(GetCategories(page))) -%>
 
 
-<% for i, item in ipairs(GetPages(page.dir)) do %>
+<% for i, item in ipairs(ArrayFilter(Reverse(GetPages(page.dir)), function(page) return page.frontmatter.filename == 'test1.html' end)) do %>
     * <%= item.frontmatter.url -%>
 <% end %>
