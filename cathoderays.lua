@@ -13,6 +13,7 @@ SITE_CONFIG = {
   title='Cathode Rays',
   description="Let's share what we know.",
   url = 'https://cathoderays.net',
+  time = os.date('%a, %d %b %Y %X +0000'), -- last build date in rfc822
   defaults = {
     ["/"] = {
       template='default.html',
@@ -68,6 +69,10 @@ local function get_extension(path)
   return path:match("^.+(%..+)$")
 end
 
+local function get_basename(filename)
+  return filename:gsub(get_extension(filename), '')
+end
+
 local function get_build_path(source_path)
   local buildpath = string.gsub(source_path, '.md', '.html')
   return string.gsub(buildpath, 'source/content', 'build')
@@ -79,7 +84,8 @@ local function split_frontmatter(str)
 
   if frontmatter then
     body = string.gsub(str, '^%-%-%-.*%-%-%-\n', '')
-    frontmatter = lyaml.load(frontmatter)
+    if frontmatter == "---\n---" then frontmatter = {}
+    else frontmatter = lyaml.load(frontmatter) end
   end
 
   return frontmatter, body
@@ -110,6 +116,41 @@ local function walk_folder(path, exec)
 end
 
 
+-- Global functions accessible from the templates
+------------------------------------------------
+
+function Snippet(file)
+  local snippetContent = read_file("source/snippets/" .. file);
+  local snippet = etlua.compile(snippetContent)
+  return snippet()
+end
+
+function Split(inputstr, sep)
+  local string_table = {}
+  for str in string.gmatch(inputstr, "([^"..sep.."]+)") do
+    table.insert(string_table, str)
+  end
+  return string_table
+end
+
+function GetPages(path)
+  local pages = {}
+  local pointer = INDEX['/']
+  local path_dirs = Split(path, '%/')
+  for _, key in ipairs(path_dirs) do
+    pointer = pointer[key]
+  end
+
+  for _, item in ipairs(pointer) do
+    if item.frontmatter.filename ~= 'index.html' then
+      table.insert(pages, item)
+    end
+  end
+
+  return pages
+end
+
+
 -- Main functions
 ------------------------------------------------
 
@@ -120,6 +161,7 @@ local function index_file(srcpath)
   local frontmatter, body = split_frontmatter(file_content)
   local url = buildpath:gsub('build', '')
   local filename = get_filename(buildpath)
+  local basename = get_basename(filename)
 
   -- apply default frontmatter
   local default_frontmatter = nil
@@ -137,6 +179,10 @@ local function index_file(srcpath)
 
   -- inject metadata into frontmatter
   frontmatter['url'] = url
+  frontmatter['basename'] = basename
+  frontmatter['filename'] = filename
+  frontmatter['dir'] = url:gsub(filename, '')
+  if not frontmatter['title'] then frontmatter['title'] = basename end
 
   -- iterate over folders and index entries
   local iterator = INDEX['/']
@@ -150,12 +196,10 @@ local function index_file(srcpath)
     else
       log('Indexing '.. url, false, true)
       table.insert(iterator, {
-        url = url,
         frontmatter = frontmatter,
-        filename = filename,
+        body = body,
         sourcepath = srcpath,
         buildpath = buildpath,
-        body = body
       })
     end
 
@@ -166,7 +210,7 @@ end
 
 local function resolve_html(index)
   for key, _ in pairs(index) do
-    if not index[key].filename then
+    if not index[key].body then
       resolve_html(index[key])
     else
       local page = index[key]
@@ -216,16 +260,6 @@ local function build()
   log('Created index and folders', true)
   resolve_html(INDEX['/'])
   log('Processed all markdown files and resolved templates', true)
-end
-
-
--- Global functions accesible from the templates
-------------------------------------------------
-
-function Snippet(file)
-  local snippetContent = read_file("source/snippets/" .. file);
-  local snippet = etlua.compile(snippetContent)
-  return snippet()
 end
 
 

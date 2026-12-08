@@ -1,8 +1,16 @@
 ---
 ---
 
-<% for i, item in ipairs(INDEX['/']['blog']) do %>
-  <% if item.url ~= page.url then -%>
-    * <%= item.url -%> <%= page.url -%>
- <% end -%>
+<%= page.url -%>
+
+<%= page.filename -%>
+
+<%= page.basename -%>
+
+<%= page.dir -%>
+
+<%  %>
+
+<% for i, item in ipairs(GetPages(page.dir)) do %>
+    * <%= item.frontmatter.url -%>
 <% end %>
