@@ -9,7 +9,10 @@
 
 <%= page.dir -%>
 
-<%  %>
+<% for i, item in ipairs(GetCategories(page)) do %>
+    * <%= item -%>
+<% end %>
+
 
 <% for i, item in ipairs(GetPages(page.dir)) do %>
     * <%= item.frontmatter.url -%>

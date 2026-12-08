@@ -150,6 +150,10 @@ function GetPages(path)
   return pages
 end
 
+function GetCategories(page)
+  return Split(page.dir, '%/')
+end
+
 
 -- Main functions
 ------------------------------------------------
