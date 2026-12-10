@@ -10,8 +10,8 @@ Website and its custom static website generator built with Lua.
   - `--debug` prints extra information on the terminal.
 - *serve* - calls `penguin` web server pointing to the `/build` dir.
 - *clean* - cleans the build folder.
-- *vacuum* - runs the sh from `/vacuum` to ingest the data.
-- *release* - uploads the built website to cloudflare pages.
+- TBD *vacuum* - runs the sh from `/vacuum` to ingest the data.
+- TBD *release* - uploads the built website to cloudflare pages.
 
 ----------
 
