@@ -34,6 +34,9 @@ The `/source` folder should have this structure:
 |----/*.html
 /templates
 |----/*.html
+/vacuum
+|----/*
+|----/run.lua
 ```
 
 The `/assets` folder is for static files and will be unprocessed and copied directly to the `/build` folder.
