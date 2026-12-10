@@ -9,21 +9,10 @@ for _, flag in pairs(arg) do
   if flag == "--debug" then DEBUG = true end
 end
 
-SITE_CONFIG = {
-  title='Cathode Rays',
-  description="Let's share what we know.",
-  url = 'https://cathoderays.net',
-  time = os.date('%a, %d %b %Y %X +0000'), -- last build date in rfc822
-  defaults = {
-    ["/"] = {
-      template='default.html',
-      theme='default'
-    },
-    ["/blog/"] = {
-      template='default.html'
-    }
-  }
-}
+
+-- Import website-specific code
+------------------------------------------------
+require('source/config')
 
 
 -- Utility functions
