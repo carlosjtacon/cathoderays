@@ -7,4 +7,6 @@ template: base.html
 
 <%- Snippet("video.html", { name = 'videoname' }) -%>
 
-<%= page.theme %>
+<% for _, item in ipairs(GetDirectories(page.dir)) do %>
+  - <%= item %>
+<% end %>

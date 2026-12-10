@@ -168,6 +168,32 @@ function GetPages(path)
   return pages
 end
 
+function GetDirectories(path, include_subdirs)
+  include_subdirs = include_subdirs or true
+
+  local dirs = {}
+  local pointer = INDEX['/']
+  local path_dirs = Split(path, '%/')
+  for _, key in ipairs(path_dirs) do
+    pointer = pointer[key]
+  end
+
+  for key, item in pairs(pointer) do
+    if not item.frontmatter then
+      table.insert(dirs, path .. key)
+      if include_subdirs then
+        local subdirpath = path .. key .. '/'
+        local subdirs = GetDirectories(subdirpath)
+        for _, subitem in ipairs(subdirs) do
+          table.insert(dirs, subitem)
+        end
+      end
+    end
+  end
+
+  return dirs
+end
+
 function GetCategories(page)
   return Split(page.dir, '%/')
 end
@@ -332,6 +358,10 @@ local function build()
   log('Created index and folders', true)
   resolve_html(INDEX['/'])
   log('Processed all markdown files and resolved templates', true)
+
+  for i, item in ipairs(GetDirectories('/')) do
+    print(i, item)
+  end
 end
 
 
