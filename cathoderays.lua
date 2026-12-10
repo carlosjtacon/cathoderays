@@ -2,7 +2,7 @@ local open = io.open
 local etlua = require "etlua"
 local lfs = require "lfs"
 local discount = require "discount"
-local lyaml = require("lyaml")
+local lyaml = require "lyaml"
 
 DEBUG = false
 for _, flag in pairs(arg) do

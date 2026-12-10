@@ -10,12 +10,12 @@ Website and its custom static website generator built with Lua.
   - `--debug` prints extra information on the terminal.
 - *serve* - calls `penguin` web server pointing to the `/build` dir.
 - *clean* - cleans the build folder.
-- TBD *vacuum* - runs the sh from `/vacuum` to ingest the data.
-- TBD *release* - uploads the built website to cloudflare pages.
+- `TBD` *vacuum* - runs the sh from `/vacuum` to ingest the data.
+- `TBD` *release* - uploads the built website to cloudflare pages.
 
 
 ### How to structure website content
-When building the website with `lua cathoderays.lua build` the static website generator will parse the `/source` folder and compile it to the final output in the `build` folder.
+When building the website with `lua cathoderays.lua build` the static website generator will parse the `/source` folder and compile it to the final output in the `/build` folder.
 
 The `/source` folder should have this structure:
 ```
@@ -37,7 +37,7 @@ The `/assets` folder is for static files and will be unprocessed and copied dire
 The `/content` folder will hold all the website pages and the contents will be processed and compiled in the `/build` folder. If they are *Markdown* pages it will be translated to *HTML*.
 
 - Page filenames will be used as the default page title: `my-title.html` → *My title*
-- Page filenames can have a date that won't be part of the URL but will be added as a frontmatter variable: `/2026-05-03-post.md` → `post.html`
+- Page filenames can have a date that won't be part of the URL but will be added as a front matter variable: `/2026-05-03-post.md` → `post.html`
 - Spaces in filenames will be converted into `-` for URLs: `my page.html` → `my-page.html`
 - Pages can have YAML front matter, this can be accessed from templates and page content using `etlua` syntax for example `<%= page.title %>`.
 
@@ -46,7 +46,7 @@ Snippets should be placed in the `/snippets` folder and they can be invoked thro
 Templates should be placed in the `/templates` folder. Each page will have a template variable assigned through the front matter. Templates can also inherit from another template so they are resolved as a matryoshka. There are lots of global functions accessible in templates, to iterate over elements, transform text... etc.
 
 Example default template:
-```
+```html
 <!DOCTYPE html>
 <html lang="en-US">
   <head>
@@ -62,7 +62,7 @@ Example default template:
 ```
 
 Some stuff we can do inside templates and pages:
-```
+```lua
 -- Get the directories from a page
 ----------------------------------
 <% for _, item in ipairs(GetDirectories(page.dir)) do %>
@@ -92,7 +92,7 @@ Some stuff we can do inside templates and pages:
 ```
 
 The `/source` folder should also have a `config.lua` file that will store site info variables and default frontmatter values with the following format.
-```
+```lua
 SITE_CONFIG = {
   title='Cathode Rays',
   description="Let's share what we know.",
@@ -109,8 +109,6 @@ SITE_CONFIG = {
   }
 }
 ```
-
-
 
 ----------
 
