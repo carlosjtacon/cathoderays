@@ -11,7 +11,11 @@ Website and its custom static website generator built with Lua.
 - *serve* - calls `penguin` web server pointing to the `/build` dir.
 - *clean* - cleans the build folder.
 - `TBD` *vacuum* - runs the sh from `/vacuum` to ingest the data.
-- `TBD` *release* - uploads the built website to cloudflare pages.
+- *release* - uploads the built website to cloudflare pages.
+  1. For the release to work cloudflare's wrangler needs to be installed `npx wrangler --version`.
+  2. Login to cloudflare's account `npx wrangler login`.
+  3. Create the project `npx wrangler pages project create <projectName>`.
+  4. Run the release command aka `npx wrangler pages deploy ./build`
 
 
 ### How to structure website content

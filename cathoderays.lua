@@ -361,4 +361,6 @@ elseif command == "clean" then
   clean()
 elseif command == "serve" then
   os.execute('penguin serve build --open')
+elseif command == 'release' then
+  os.execute('npx wrangler pages deploy ./build')
 end
