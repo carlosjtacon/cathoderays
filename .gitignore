@@ -3,3 +3,6 @@
 
 build
 .wrangler
+
+source/vacuum/*
+!source/vacuum/run.lua
