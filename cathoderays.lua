@@ -358,10 +358,6 @@ local function build()
   log('Created index and folders', true)
   resolve_html(INDEX['/'])
   log('Processed all markdown files and resolved templates', true)
-
-  for i, item in ipairs(GetDirectories('/')) do
-    print(i, item)
-  end
 end
 
 
