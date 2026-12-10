@@ -115,6 +115,20 @@ local function walk_folder(path, exec)
     end
 end
 
+local function get_adjacent_page(index, position, direction)
+  -- gets the next or previous page from the index - depends if direction is +1 or -1
+  local page = index[position+direction]
+
+  if page and page.frontmatter and page.frontmatter.url then
+    if page.frontmatter.filename == 'index.html' then
+      page = index[position+(direction*2)]
+    end
+
+    return page
+  end
+  return nil
+end
+
 
 -- Global functions accessible from the templates
 ------------------------------------------------
@@ -247,9 +261,23 @@ local function resolve_html(index)
       resolve_html(index[key])
     else
       local page = index[key]
+
+      local next, prev = nil, nil
+      if page.frontmatter.filename ~= 'index.html' then
+        next = get_adjacent_page(index, key,  1)
+        prev = get_adjacent_page(index, key, -1)
+      end
+
+      if next then page.frontmatter['next'] = next.frontmatter end
+      if prev then page.frontmatter['prev'] = prev.frontmatter end
+
       -- resolve etlua inline code applying frontmatter
       local page_compiled = etlua.compile(page.body)
-      local html_string = page_compiled({page = page.frontmatter})
+      local html_string = page_compiled(
+        {
+          page = page.frontmatter
+        }
+      )
 
       -- transforms md to html if needed
       if get_extension(page.sourcepath) == '.md' then
