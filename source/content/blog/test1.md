@@ -1,5 +1,6 @@
 ---
 title: cool title
+date: 2026-05-09
 person: me
 hobbies:
   - photo
@@ -8,6 +9,8 @@ hobbies:
 
 # A Markdown doc
 just a demo document
+<%= page.date %>
+
 
 <%= page.person %>
 <% for i, item in pairs(page.hobbies) do %>

@@ -75,7 +75,11 @@ end
 
 local function get_build_path(source_path)
   local buildpath = string.gsub(source_path, '.md', '.html')
-  return string.gsub(buildpath, 'source/content', 'build')
+  buildpath = string.gsub(buildpath, 'source/content', 'build')
+  buildpath = string.gsub(buildpath, '%s', '-')
+  buildpath = string.gsub(buildpath, '%d%d%d%d%-%d%d%-%d%d%-', '')
+
+  return buildpath
 end
 
 local function split_frontmatter(str)
@@ -214,7 +218,7 @@ local function index_file(srcpath)
   local default_frontmatter = nil
   local directory = url
   while directory ~= '/' do
-    directory = directory:gsub('[%w_.]+/?$', '') -- removes last entry in the path tree
+    directory = directory:gsub('[%w%-_.]+/?$', '') -- removes last entry in the path tree
     default_frontmatter = SITE_CONFIG.defaults[directory]
     if default_frontmatter then
       for key, value in pairs(default_frontmatter) do
@@ -229,19 +233,26 @@ local function index_file(srcpath)
   frontmatter['basename'] = basename
   frontmatter['filename'] = filename
   frontmatter['dir'] = url:gsub(filename, '')
-  if not frontmatter['title'] then frontmatter['title'] = basename end
+  if not frontmatter['title'] then frontmatter['title'] = Capitalize(basename:gsub('%-', ' ')) end
+  if not frontmatter['date'] then frontmatter['date'] = get_filename(srcpath):match('%d%d%d%d%-%d%d%-%d%d') end
+
+  if frontmatter['date'] then
+    local date = Split(frontmatter['date'], '%-')
+    local time = os.time{year=date[1], month=date[2], day=date[3]}
+    frontmatter['date'] = time
+  end
 
   -- iterate over folders and index entries
   local iterator = INDEX['/']
   directory = url:gsub('^/', '') -- remove the first / char
   while directory ~= '' do
-    local key = directory:match('^[%w_.]+')
+    local key = directory:match('^[%w%-_.]+') -- what's allowed in a directory or filename
     if key ~= filename then
       if not iterator[key] then
         iterator[key] = {}
       end
     else
-      log('Indexing '.. url, false, true)
+      log('Indexing '.. url .. ' (' .. srcpath ..')', false, true)
       table.insert(iterator, {
         frontmatter = frontmatter,
         body = body,
@@ -251,7 +262,7 @@ local function index_file(srcpath)
     end
 
     iterator = iterator[key]
-    directory = directory:gsub('^[%w_.]+/?', '') -- removes the most parent path element
+    directory = directory:gsub('^[%w%-_.]+/?', '') -- removes the most parent path element
   end
 end
 
