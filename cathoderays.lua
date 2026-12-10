@@ -19,7 +19,7 @@ require('source/config')
 ------------------------------------------------
 
 LOG_TIMESTAMP = os.clock()
-local function log(message, do_timestamp, debug)
+function Log(message, do_timestamp, debug)
   local timestamp = ''
   if do_timestamp then
     timestamp = ' (' .. math.floor(os.clock() - LOG_TIMESTAMP) .. ' seconds)'
@@ -267,7 +267,7 @@ local function index_file(srcpath)
         iterator[key] = {}
       end
     else
-      log('Indexing '.. url .. ' (' .. srcpath ..')', false, true)
+      Log('Indexing '.. url .. ' (' .. srcpath ..')', false, true)
       table.insert(iterator, {
         frontmatter = frontmatter,
         body = body,
@@ -308,7 +308,7 @@ local function resolve_html(index)
       -- transforms md to html if needed
       if get_extension(page.sourcepath) == '.md' then
         html_string = discount(html_string)
-        -- log('Converting Markdown to HTML ' .. page.buildpath)
+        -- Log('Converting Markdown to HTML ' .. page.frontmatter.url, false, true)
       end
 
     -- apply templates recursively until no parent template exists
@@ -327,7 +327,7 @@ local function resolve_html(index)
 
       -- write the final html string
       write_file(page.buildpath, html_string)
-      log('Writing file ' .. page.buildpath, false, true)
+      Log('Writing file ' .. page.buildpath, false, true)
     end
   end
 end
@@ -337,16 +337,15 @@ local function clean()
 end
 
 local function build()
-  log('Booting up...')
+  Log('Booting up...')
   clean()
-  log('Cleaning previous build', true)
+  Log('Cleaning previous build', true)
   os.execute('cp -R source/assets build/assets')
-  log('Copying static assets to build folder', true)
+  Log('Copying static assets to build folder', true)
   walk_folder('source/content', index_file)
-  -- log(INDEX, false, true)
-  log('Created index and folders', true)
+  Log('Created index and folders', true)
   resolve_html(INDEX['/'])
-  log('Processed all markdown files and resolved templates', true)
+  Log('Processed all markdown files and resolved templates', true)
 end
 
 
@@ -362,5 +361,9 @@ elseif command == "clean" then
 elseif command == "serve" then
   os.execute('penguin serve build --open')
 elseif command == 'release' then
-  os.execute('npx wrangler pages deploy ./build')
+  io.write("This will release the ./build contents in the World Wide Web. Sure? (y/N)?: ")
+  if io.read()=="y" then os.execute('npx wrangler pages deploy ./build') end
+elseif command == 'vacuum' then
+  require "source/vacuum/run"
+  vacuum()
 end
